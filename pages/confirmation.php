@@ -23,15 +23,20 @@ if ((int)$e['user_id'] !== (int)$user['id'] && $user['role'] !== 'admin') {
 }
 $sessions = group_sessions((int)$e['group_id']);
 
-$pageTitle = 'Enrollment confirmed';
+[$pageTitle, $summary] = match ($e['status']) {
+    'Confirmed' => ['Enrollment confirmed', 'Your enrollment is confirmed. You can now open all lessons.'],
+    'Completed' => ['Course completed', 'Your enrollment is marked as completed. You can still access the lessons.'],
+    'Cancelled' => ['Enrollment cancelled', 'This enrollment has been cancelled.'],
+    default => ['Request submitted', 'Your request has been received and is awaiting administrator approval.'],
+};
 $activePage = 'courses';
 include __DIR__ . '/../includes/header.php';
 ?>
 <section class="form-page">
   <div class="form-card success-card">
-    <div class="success-icon">✓</div>
-    <h1>Success!</h1>
-    <p class="form-card__subtitle">Your enrollment request has been received.<br>The administrator will confirm it soon.</p>
+    <?php if ($e['status'] !== 'Cancelled'): ?><div class="success-icon" aria-hidden="true">✓</div><?php endif; ?>
+    <h1><?= h($pageTitle) ?></h1>
+    <p class="form-card__subtitle"><?= h($summary) ?></p>
 
     <ul class="info-list">
       <li><span>Enrollment ID</span><strong>#<?= (int)$e['id'] ?></strong></li>

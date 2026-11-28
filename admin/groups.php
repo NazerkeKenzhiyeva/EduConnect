@@ -34,13 +34,28 @@ if (is_post()) {
             $groupId = int_param($data, 'group_id');
             $values = [trim($data['name']), $data['format'], $data['start_date'], $data['end_date'], (int)$data['capacity'], trim($data['location'] ?? '')];
             $pdo = db();
+            $errorField = 'group';
+            $scheduleChanged = false;
             $pdo->beginTransaction();
             try {
                 if ($groupId) {
+                    // A new enrollment in this group waits until the schedule edit is committed.
+                    $current = db_one('SELECT start_date, end_date FROM course_groups
+                                       WHERE id = ? AND course_id = ? FOR UPDATE', [$groupId, $courseId]);
+                    if (!$current) {
+                        throw new EnrollmentException('This group does not belong to the course.');
+                    }
                     $taken = seats_taken($groupId);
                     if ((int)$data['capacity'] < $taken) {
+                        $errorField = 'capacity';
                         throw new EnrollmentException('Capacity cannot be less than the number of enrolled students (' . $taken . ').');
                     }
+                    $oldTimes = array_map(fn($s) => [(int)$s['weekday'], format_time($s['start_time']), format_time($s['end_time'])], group_sessions($groupId));
+                    $newTimes = array_map(fn($s) => [(int)$s['weekday'], $s['start_time'], $s['end_time']], $sessions);
+                    sort($oldTimes);
+                    sort($newTimes);
+                    $scheduleChanged = $current['start_date'] !== $data['start_date']
+                        || $current['end_date'] !== $data['end_date'] || $oldTimes !== $newTimes;
                     db_exec('UPDATE course_groups SET name = ?, format = ?, start_date = ?, end_date = ?, capacity = ?, location = ?
                              WHERE id = ? AND course_id = ?', array_merge($values, [$groupId, $courseId]));
                     db_exec('DELETE FROM group_sessions WHERE group_id = ?', [$groupId]);
@@ -53,12 +68,29 @@ if (is_post()) {
                     db_exec('INSERT INTO group_sessions (group_id, weekday, start_time, end_time) VALUES (?, ?, ?, ?)',
                             [$groupId, $s['weekday'], $s['start_time'] . ':00', $s['end_time'] . ':00']);
                 }
+                if ($scheduleChanged) {
+                    $students = db_all('SELECT DISTINCT u.id, u.first_name, u.last_name
+                                        FROM enrollments e JOIN users u ON u.id = e.user_id
+                                        WHERE e.group_id = ? AND e.status IN ' . ACTIVE_STATUSES, [$groupId]);
+                    foreach ($students as $student) {
+                        $conflict = find_schedule_conflicts((int)$student['id'], $groupId)[0] ?? null;
+                        if ($conflict) {
+                            $errorField = 'sessions';
+                            throw new EnrollmentException(sprintf(
+                                'Schedule conflict for %s %s: %s, %s %s–%s. Choose different dates or times.',
+                                $student['first_name'], $student['last_name'], $conflict['course_title'],
+                                weekday_short((int)$conflict['weekday']),
+                                format_time($conflict['start_time']), format_time($conflict['end_time'])
+                            ));
+                        }
+                    }
+                }
                 $pdo->commit();
                 flash('success', $editing ? '✓ Group updated' : '✓ Group added');
                 redirect($back);
             } catch (EnrollmentException $e) {
                 $pdo->rollBack();
-                $errors['capacity'] = $e->getMessage();
+                $errors[$errorField] = $e->getMessage();
             } catch (Throwable $e) {
                 $pdo->rollBack();
                 throw $e;
@@ -121,6 +153,7 @@ admin_start('Groups & schedule', 'courses', $course['title']);
   <h2 class="panel__title"><?= $editing ? 'Edit ' . h($editing['name']) : 'Add group' ?></h2>
   <form method="post" id="groupFormEl" novalidate>
     <?= csrf_field() ?>
+    <?php if (isset($errors['group'])): ?><p class="alert alert--error" role="alert"><?= h($errors['group']) ?></p><?php endif; ?>
     <input type="hidden" name="action" value="save_group">
     <input type="hidden" name="group_id" value="<?= (int)($editing['id'] ?? 0) ?>">
     <div class="form-row form-row--3">

@@ -102,10 +102,10 @@ function save_profile_photo(array $file, int $userId, array &$errors): ?string
 
 $enrollments = $user['role'] === 'student' ? user_enrollments($userId) : [];
 
-// Weekly schedule: lessons of active groups that are not finished
+// Weekly schedule: lessons of confirmed groups that are not finished
 $week = array_fill(1, 7, []);
 foreach ($enrollments as $e) {
-    if (in_array($e['status'], ['Pending', 'Confirmed'], true) && $e['end_date'] >= date('Y-m-d')) {
+    if ($e['status'] === 'Confirmed' && $e['end_date'] >= date('Y-m-d')) {
         foreach ($e['sessions'] as $s) {
             $week[(int)$s['weekday']][] = $s + ['title' => $e['title'], 'status' => $e['status'], 'format' => $e['format'], 'course_id' => $e['course_id']];
         }
@@ -282,7 +282,7 @@ include __DIR__ . '/includes/header.php';
     <!-- Weekly schedule -->
     <section class="panel" id="schedule">
       <h2 class="panel__title">My weekly schedule</h2>
-      <p class="text-muted small">Lessons of your active groups. The system does not allow two courses at the same time.</p>
+      <p class="text-muted small">Classes appear here after the administrator confirms your enrollment.</p>
       <div class="week">
         <?php foreach ($week as $day => $items): ?>
           <div class="week__day<?= (int)date('N') === $day ? ' week__day--today' : '' ?>">

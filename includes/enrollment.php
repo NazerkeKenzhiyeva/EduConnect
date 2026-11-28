@@ -152,7 +152,7 @@ function next_class(int $userId): ?array
                     JOIN course_groups g ON g.id = e.group_id
                     JOIN courses c ON c.id = g.course_id
                     JOIN group_sessions s ON s.group_id = g.id
-                    WHERE e.user_id = ? AND e.status IN ('Pending', 'Confirmed') AND g.end_date >= ?",
+                    WHERE e.user_id = ? AND e.status = 'Confirmed' AND g.end_date >= ?",
                     [$userId, date('Y-m-d')]);
     $best = null;
     $now = time();
