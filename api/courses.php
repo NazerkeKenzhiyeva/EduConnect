@@ -6,7 +6,7 @@
    {
      "success": true,
      "filters": {...},              cleaned filter values
-     "pagination": {"page":1,"pages":2,"total":9,"per_page":6},
+     "pagination": {"page":1,"pages":2,"total":12,"per_page":8},
      "courses": [ {id, title, category, teacher, level, price, rating, students, ...}, ... ]
    }
    ========================================================= */

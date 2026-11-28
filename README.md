@@ -25,7 +25,11 @@ No frameworks: everything is written by hand.
 4. Open http://localhost/EduConnect/
 5. If your MySQL user or password is not `root` with an empty password, change `includes/config.php`.
 
-Before the defense, import `database.sql` again to get fresh demo data.
+Import `database.sql` into a new database to set up the demo. Reimporting it resets
+existing EduConnect accounts, enrollments and progress.
+
+Alternatively, run `php -S 127.0.0.1:8013 -t .` from the project directory with
+MySQL running and the demo database initialized. Open http://127.0.0.1:8013/.
 
 ### Test accounts
 
@@ -36,8 +40,21 @@ Before the defense, import `database.sql` again to get fresh demo data.
 | Other students | e.g. aigerim.kairatova@mail.kz | password123 |
 | Student without enrollments | saltanat.nurpeisova@mail.kz | password123 |
 
+### Course certificates
+
+An approved student can download a personalized PDF after marking every lesson in a course
+as completed. The link appears on the Lessons page and in **My courses**. The server checks
+the enrollment and full progress again before generating the file. The PDF includes the
+student's name, course title, completion date, and EduConnect seal and signature graphic.
+The PDF generator uses
+[tFPDF 1.34](https://packagist.org/packages/setasign/tfpdf) and DejaVu fonts, included in `vendor/tfpdf`.
+
 **Demo scenarios:**
 - Log in as `student@educonnect.kz`. Courses → Web Design Fundamentals → Enroll → choose **Group A** (Mon/Wed 14:00): you get a schedule conflict with Python. Choose **Group B**: the time is free.
+- When a request is sent, **Request submitted** shows its ID and **Pending** status. After the administrator approves it, the class appears in the student's weekly schedule and upcoming-class widget.
+- An administrator changing a group's dates or times gets a conflict message if the new schedule overlaps a student's other active group. Conflicting changes are rolled back.
+- Under **My Profile → My courses**, download the PDF for **English for IT Specialists**, which the demo student has already completed.
+- **Popular courses** shows three centered cards. The main catalog displays eight courses on the first page and four on the second with the 12 demo courses.
 - Courses → UI/UX → Enroll: **Group A** is full (3 of 3).
 - Admin → Tests: 24 automated tests run.
 
@@ -58,6 +75,7 @@ Before the defense, import `database.sql` again to get fresh demo data.
 | Catalog: search, 5 filters, 6 sort options, pagination (AJAX) | `pages/courses.php` | everyone |
 | Course details: intro video, curriculum, groups, reviews | `pages/details.php?id=1` | everyone |
 | Lessons: video, materials, progress | `pages/learn.php?course=1` | preview: everyone; other lessons: confirmed students |
+| Certificate download | `pages/certificate.php?course=8` | signed-in students with an approved enrollment who completed every lesson |
 | Enrollment form (group, phone, comment, terms) | `pages/enroll.php?id=1` | students |
 | Confirmation | `pages/confirmation.php?id=…` | owner / admin |
 | Login · Register · Logout | `login.php`, `register.php`, `logout.php` | — |

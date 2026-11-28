@@ -492,8 +492,27 @@ body:not(.is-admin) .admin-only {
 
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));  /* CSS Grid: as many columns as fit */
+  grid-template-columns: minmax(0, 1fr);
   gap: 24px;
+}
+
+@media (min-width: 601px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1120px) {
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.cards--popular {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.cards--popular > .card {
+  flex: 0 1 min(100%, 300px);
+  min-width: 0;
 }
 
 .card {
@@ -1633,6 +1652,7 @@ input[type="checkbox"]:focus-visible {
 .learn__sidebar { position: sticky; top: 90px; }
 .learn__course { font-size: 1.1rem; margin-bottom: 12px; }
 .learn__lessons { list-style: none; display: grid; gap: 4px; }
+.learn__certificate { margin: 12px 0; }
 
 .learn__lessons a {
   display: flex;

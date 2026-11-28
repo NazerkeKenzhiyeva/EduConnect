@@ -259,6 +259,9 @@ include __DIR__ . '/includes/header.php';
                   <div class="actions">
                     <?php if ($canLearn): ?>
                       <a class="btn btn--small" href="<?= h(url('pages/learn.php?course=' . (int)$e['course_id'])) ?>">▶ Lessons</a>
+                      <?php if ((int)$e['lessons_total'] > 0 && (int)$e['lessons_done'] === (int)$e['lessons_total']): ?>
+                        <a class="btn btn--outline btn--small" href="<?= h(url('pages/certificate.php?course=' . (int)$e['course_id'])) ?>">Certificate (PDF)</a>
+                      <?php endif; ?>
                     <?php endif; ?>
                     <?php if (in_array($e['status'], ['Pending', 'Confirmed'], true)): ?>
                       <form method="post" action="profile.php" data-confirm="Cancel enrollment #<?= (int)$e['id'] ?> (<?= h($e['title']) ?>)?">

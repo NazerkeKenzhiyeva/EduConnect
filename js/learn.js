@@ -34,6 +34,7 @@ if (completeButton) {
       const p = data.progress;
       document.getElementById("progressBar").style.width = p.percent + "%";
       document.getElementById("progressText").textContent = p.done + " of " + p.total + " lessons completed (" + p.percent + "%)";
+      document.getElementById("certificateAction").hidden = p.total === 0 || p.done !== p.total;
       showToast(data.completed ? "✓ Lesson completed! Progress: " + p.percent + "%" : "Lesson marked as not completed", "success");
     } catch (error) {
       completeButton.textContent = oldText;

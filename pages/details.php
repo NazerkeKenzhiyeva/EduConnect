@@ -176,7 +176,7 @@ include __DIR__ . '/../includes/header.php';
         <li><span>Lessons</span><span><?= count($lessons) ?> (video + materials)</span></li>
         <li><span>Level</span><span><?= h($course['level']) ?></span></li>
         <li><span>Open groups</span><span><?= count($openGroups) ?></span></li>
-        <li><span>Certificate</span><span>Yes</span></li>
+        <?php if ($lessons): ?><li><span>Certificate</span><span>PDF after all lessons</span></li><?php endif; ?>
       </ul>
       <div class="details__actions">
         <?php if (!$user): ?>

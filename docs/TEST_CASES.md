@@ -2,7 +2,7 @@
 
 Automated tests (24) run on **Admin → Tests** (`admin/tests.php`). The table below has the **manual test cases** for the defense: valid input, invalid input, missing data, boundary cases, business logic, database operations and permissions.
 
-Before testing, import `database.sql` again.
+Start with the demo database. Reimporting `database.sql` resets existing EduConnect data.
 
 | # | Type | Test case | Steps / input | Expected result | Status |
 |---|---|---|---|---|---|
@@ -33,6 +33,9 @@ Before testing, import `database.sql` again.
 | TC-25 | Errors / empty result | Catalog | search `zzzz`; stop Apache and change a filter | "No courses found"; "Could not load courses" + Try again button | ✅ |
 | TC-26 | Errors | Database is down | stop MySQL in XAMPP, open any page | Friendly page "Database error: check that MySQL is running…" (no PHP error text) | ✅ |
 | TC-27 | Responsive | Phone 390 px | DevTools → iPhone: home, catalog, details, lessons, profile | No horizontal scrolling; burger menu; wide tables scroll inside their block | ✅ |
+| TC-28 | Business logic | Pending lesson schedule | Log in as the demo student. Compare the Pending SQL course and the Confirmed Python course in My courses and My weekly schedule. | Both requests appear in My courses. Only the confirmed group appears in the weekly schedule. | ✅ |
+| TC-29 | Business logic | Reject an admin schedule conflict | In SQL & Database Design, try moving Group B to Monday 14:00–15:30 within the existing group dates. | The form reports the overlap with Python and preserves the group's previous times. | ✅ |
+| TC-30 | PDF + permissions | Download a course certificate | Use the demo student's completed English course, then try a course with incomplete progress. | The completed course downloads a PDF with the student's name, course, date, seal and signature. PHP refuses the incomplete download. | ✅ |
 
 ## 3 errors / edge cases to show at the defense (and how they are handled)
 

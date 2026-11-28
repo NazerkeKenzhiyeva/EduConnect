@@ -124,7 +124,7 @@ include __DIR__ . '/includes/header.php';
   <div class="container">
     <h2 class="section__title">Popular courses</h2>
     <p class="section__subtitle">Courses with the most students and the best reviews</p>
-    <div class="cards">
+    <div class="cards cards--popular">
       <?php foreach ($popular as $course): ?>
         <?= course_card_html($course) ?>
       <?php endforeach; ?>

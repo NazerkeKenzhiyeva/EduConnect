@@ -169,7 +169,7 @@ test('Catalog search with several conditions', 'q=python, level=Beginner → 1 c
     $r = search_courses(catalog_filters(['q' => 'python', 'level' => 'Beginner']));
     return [$r['total'] === 1 && $r['items'][0]['title'] === 'Introduction to Python', $r['total'] . ' found'];
 });
-test('Pagination', '6 courses per page, page 2 exists', function () {
+test('Pagination', PAGE_SIZE . ' courses per page, page 2 exists', function () {
     $r = search_courses(catalog_filters(['page' => '2']));
     return [$r['pages'] >= 2 && $r['page'] === 2 && count($r['items']) >= 1, "page {$r['page']} of {$r['pages']}, " . count($r['items']) . ' items'];
 });

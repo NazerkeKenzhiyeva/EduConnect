@@ -62,6 +62,9 @@ include __DIR__ . '/../includes/header.php';
           <div class="progress__bar"><span id="progressBar" style="width: <?= $progress['percent'] ?>%"></span></div>
           <p class="text-muted small"><span id="progressText"><?= $progress['done'] ?> of <?= $progress['total'] ?> lessons completed (<?= $progress['percent'] ?>%)</span></p>
         </div>
+        <p class="learn__certificate" id="certificateAction"<?= $progress['done'] === $progress['total'] ? '' : ' hidden' ?>>
+          <a href="certificate.php?course=<?= $courseId ?>" class="btn btn--small">Download certificate (PDF)</a>
+        </p>
       <?php endif; ?>
       <ol class="learn__lessons">
         <?php foreach ($lessons as $l): $open = $hasAccess || $l['is_preview']; ?>
